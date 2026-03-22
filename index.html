@@ -1,0 +1,439 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Lightbulb, 
+  Search, 
+  Gamepad2, 
+  History, 
+  FlaskConical, 
+  Trophy, 
+  User, 
+  Timer, 
+  RotateCcw,
+  Home,
+  Brain,
+  Dumbbell,
+  PlayCircle,
+  Sparkles,
+  Heart,
+  ChevronRight,
+  Medal
+} from 'lucide-react';
+
+// Cấu trúc danh mục theo yêu cầu
+const CATEGORIES = [
+  "Tất cả", "Đố Vui", "Khám Phá", "Khoa Học", "Tâm Lý", 
+  "Thể Thao", "Giải Trí", "Lịch Sử", "Nghệ Thuật", "Đời Sống"
+];
+
+const QUIZ_DATA = [
+  {
+    id: 1,
+    category: "Khám Phá",
+    title: "Bí ẩn Vũ trụ",
+    description: "Thách thức sự hiểu biết của bạn về các hành tinh và thiên hà xa xôi.",
+    questionsCount: 3,
+    plays: "43.9k",
+    color: "bg-blue-100 text-blue-600",
+    icon: <FlaskConical size={20} />,
+    questions: [
+      { q: "Hành tinh nào gần Mặt Trời nhất?", a: ["Kim tinh", "Thủy tinh", "Hỏa tinh", "Trái Đất"], correct: 1 },
+      { q: "Hành tinh nào được gọi là Hành tinh Đỏ?", a: ["Mộc tinh", "Thổ tinh", "Hỏa tinh", "Kim tinh"], correct: 2 },
+      { q: "Dải Ngân hà có hình dạng gì?", a: ["Hình tròn", "Hình elip", "Hình xoắn ốc", "Hình vuông"], correct: 2 }
+    ]
+  },
+  {
+    id: 2,
+    category: "Lịch Sử",
+    title: "Lịch sử Việt Nam",
+    description: "Tìm hiểu về các triều đại hào hùng và các anh hùng dân tộc.",
+    questionsCount: 3,
+    plays: "33.4k",
+    color: "bg-orange-100 text-orange-600",
+    icon: <History size={20} />,
+    questions: [
+      { q: "Vị vua nào đã dời đô về Thăng Long?", a: ["Lý Thái Tổ", "Đinh Tiên Hoàng", "Lê Lợi", "Trần Hưng Đạo"], correct: 0 },
+      { q: "Chiến thắng Điện Biên Phủ diễn ra vào năm nào?", a: ["1945", "1954", "1975", "1930"], correct: 1 },
+      { q: "Ai là người lãnh đạo khởi nghĩa Lam Sơn?", a: ["Ngô Quyền", "Lê Lợi", "Quang Trung", "Trần Thái Tông"], correct: 1 }
+    ]
+  },
+  {
+    id: 3,
+    category: "Đố Vui",
+    title: "Câu đố mẹo trí tuệ",
+    description: "Những câu đố đòi hỏi sự suy luận thông minh và hài hước.",
+    questionsCount: 3,
+    plays: "52.1k",
+    color: "bg-purple-100 text-purple-600",
+    icon: <Lightbulb size={20} />,
+    questions: [
+      { q: "Cái gì đen khi sạch và trắng khi bẩn?", a: ["Cái bảng đen", "Cái áo", "Cái lốp xe", "Than đá"], correct: 0 },
+      { q: "Cái gì có cổ nhưng không có đầu?", a: ["Con hươu", "Cái chai", "Cây cầu", "Con rắn"], correct: 1 },
+      { q: "Tháng nào trong năm có 28 ngày?", a: ["Tháng 2", "Tháng 4", "Tháng 6", "Tất cả các tháng"], correct: 3 }
+    ]
+  },
+  {
+    id: 4,
+    category: "Thể Thao",
+    title: "Kiến thức Bóng đá",
+    description: "Bạn hiểu biết thế nào về môn thể thao vua và các giải đấu?",
+    questionsCount: 3,
+    plays: "12.5k",
+    color: "bg-emerald-100 text-emerald-600",
+    icon: <Dumbbell size={20} />,
+    questions: [
+      { q: "Đội tuyển nào vô địch World Cup 2022?", a: ["Pháp", "Brazil", "Argentina", "Đức"], correct: 2 },
+      { q: "Một trận bóng đá chính thức có bao nhiêu phút?", a: ["45", "90", "120", "60"], correct: 1 },
+      { q: "Cầu thủ nào có nhiều Quả bóng vàng nhất?", a: ["Ronaldo", "Messi", "Pele", "Maradona"], correct: 1 }
+    ]
+  },
+  {
+    id: 5,
+    category: "Tâm Lý",
+    title: "Hiểu về Cảm xúc",
+    description: "Khám phá cách não bộ và cảm xúc của chúng ta vận hành.",
+    questionsCount: 3,
+    plays: "8.2k",
+    color: "bg-rose-100 text-rose-600",
+    icon: <Heart size={20} />,
+    questions: [
+      { q: "EQ là viết tắt của chỉ số gì?", a: ["Thông minh", "Cảm xúc", "Sáng tạo", "Vượt khó"], correct: 1 },
+      { q: "Ngôn ngữ cơ thể chiếm bao nhiêu % trong giao tiếp?", a: ["10%", "30%", "55%", "90%"], correct: 2 },
+      { q: "Nỗi sợ không gian hẹp gọi là gì?", a: ["Claustrophobia", "Acrophobia", "Arachnophobia", "Social phobia"], correct: 0 }
+    ]
+  }
+];
+
+export default function App() {
+  const [view, setView] = useState('login'); // login, home, play, result, leaderboard
+  const [userName, setUserName] = useState('');
+  const [activeCategory, setActiveCategory] = useState("Tất cả");
+  const [selectedQuiz, setSelectedQuiz] = useState(null);
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [score, setScore] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(15);
+  const [leaderboards, setLeaderboards] = useState({});
+
+  // Lấy dữ liệu bảng xếp hạng từ bộ nhớ trình duyệt
+  useEffect(() => {
+    const saved = localStorage.getItem('puzzle_game_leaderboards');
+    if (saved) setLeaderboards(JSON.parse(saved));
+  }, []);
+
+  // Đếm ngược thời gian làm bài
+  useEffect(() => {
+    let timer;
+    if (view === 'play' && timeLeft > 0) {
+      timer = setInterval(() => setTimeLeft(prev => prev - 1), 1000);
+    } else if (timeLeft === 0 && view === 'play') {
+      handleAnswer(-1);
+    }
+    return () => clearInterval(timer);
+  }, [view, timeLeft]);
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    if (userName.trim()) setView('home');
+  };
+
+  const startQuiz = (quiz) => {
+    setSelectedQuiz(quiz);
+    setCurrentQuestion(0);
+    setScore(0);
+    setTimeLeft(15);
+    setView('play');
+  };
+
+  const handleAnswer = (index) => {
+    const isCorrect = index === selectedQuiz.questions[currentQuestion].correct;
+    const newScore = isCorrect ? score + 1 : score;
+    if (isCorrect) setScore(newScore);
+    
+    if (currentQuestion + 1 < selectedQuiz.questions.length) {
+      setCurrentQuestion(prev => prev + 1);
+      setTimeLeft(15);
+    } else {
+      saveToLeaderboard(selectedQuiz.category, newScore);
+      setView('result');
+    }
+  };
+
+  const saveToLeaderboard = (category, finalScore) => {
+    const newEntry = { 
+      name: userName, 
+      score: finalScore, 
+      date: new Date().toLocaleDateString('vi-VN') 
+    };
+    
+    const currentBoard = leaderboards[category] || [];
+    const updatedBoard = [...currentBoard, newEntry]
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 5); // Chỉ giữ lại top 5
+
+    const newLeaderboards = { ...leaderboards, [category]: updatedBoard };
+    setLeaderboards(newLeaderboards);
+    localStorage.setItem('puzzle_game_leaderboards', JSON.stringify(newLeaderboards));
+  };
+
+  const filteredQuizzes = activeCategory === "Tất cả" 
+    ? QUIZ_DATA 
+    : QUIZ_DATA.filter(q => q.category === activeCategory);
+
+  // GIAO DIỆN ĐĂNG NHẬP
+  if (view === 'login') {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-white rounded-[2.5rem] p-10 shadow-xl shadow-slate-200 text-center">
+          <div className="inline-flex bg-emerald-500 p-5 rounded-3xl mb-8 shadow-lg shadow-emerald-100">
+            <Gamepad2 className="text-white" size={48} />
+          </div>
+          <h1 className="text-3xl font-black mb-2 tracking-tight uppercase text-slate-800">
+            TRÒ CHƠI<span className="text-emerald-500"> GIẢI ĐỐ</span>
+          </h1>
+          <p className="text-slate-400 mb-10 font-medium">Nhập tên của bạn để bắt đầu thử thách kiến thức!</p>
+          <form onSubmit={handleLogin} className="space-y-5">
+            <input 
+              type="text" 
+              placeholder="Nhập tên của bạn..." 
+              className="w-full px-6 py-4 rounded-2xl border-2 border-slate-100 focus:border-emerald-500 focus:bg-white outline-none transition-all font-bold text-lg text-center bg-slate-50"
+              value={userName}
+              onChange={(e) => setUserName(e.target.value)}
+              required
+              maxLength={15}
+            />
+            <button className="w-full bg-emerald-500 text-white py-4 rounded-2xl font-bold hover:bg-emerald-600 transition-all shadow-lg shadow-emerald-500/30 text-lg">
+              Bắt đầu ngay
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 pb-12">
+      {/* NAVBAR */}
+      <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2 cursor-pointer" onClick={() => setView('home')}>
+            <div className="bg-emerald-500 p-1.5 rounded-lg">
+              <Gamepad2 className="text-white" size={18} />
+            </div>
+            <span className="text-lg font-black tracking-tighter uppercase">TRÒ CHƠI<span className="text-emerald-500"> GIẢI ĐỐ</span></span>
+          </div>
+          
+          <div className="flex items-center gap-3">
+            <button 
+              onClick={() => setView('leaderboard')}
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-yellow-400 text-white text-[10px] font-black hover:bg-yellow-500 transition-all shadow-sm uppercase tracking-wider"
+            >
+              <Trophy size={14} /> Bảng xếp hạng
+            </button>
+            <div className="hidden sm:flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
+              <div className="w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center text-[10px] text-white font-black uppercase">
+                {userName.charAt(0)}
+              </div>
+              <span className="text-xs font-bold text-slate-700">{userName}</span>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <main className="max-w-6xl mx-auto px-4 py-8">
+        {view === 'home' && (
+          <>
+            {/* DANH MỤC CÂU HỎI */}
+            <div className="flex gap-2 overflow-x-auto pb-8 no-scrollbar -mx-4 px-4">
+              {CATEGORIES.map(cat => (
+                <button
+                  key={cat}
+                  onClick={() => setActiveCategory(cat)}
+                  className={`px-6 py-2.5 rounded-full whitespace-nowrap text-sm font-bold transition-all border ${
+                    activeCategory === cat 
+                      ? "bg-emerald-500 border-emerald-500 text-white shadow-md" 
+                      : "bg-white border-slate-200 text-slate-500 hover:border-emerald-300"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            {/* BANNER CHÀO MỪNG */}
+            <div className="mb-10 bg-gradient-to-br from-slate-800 to-slate-900 rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl">
+               <div className="relative z-10">
+                  <span className="bg-emerald-500/20 text-emerald-400 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-[0.2em] mb-4 inline-block border border-emerald-500/30">Xin chào, {userName}</span>
+                  <h2 className="text-4xl font-black mb-3">Sẵn sàng cho thử thách?</h2>
+                  <p className="opacity-60 text-sm max-w-sm leading-relaxed">Khám phá kho tàng kiến thức khổng lồ và ghi tên mình lên bảng vàng ngay hôm nay!</p>
+               </div>
+               <Sparkles className="absolute right-[-20px] top-[-20px] text-white/5" size={240} />
+            </div>
+
+            {/* GRID CÁC CÂU ĐỐ */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              {filteredQuizzes.length > 0 ? (
+                filteredQuizzes.map((quiz) => (
+                  <div 
+                    key={quiz.id}
+                    onClick={() => startQuiz(quiz)}
+                    className="group bg-white rounded-[2rem] border border-slate-100 p-8 hover:border-emerald-500 hover:shadow-2xl hover:-translate-y-1 transition-all cursor-pointer flex flex-col relative"
+                  >
+                    <div className="flex justify-between items-start mb-8">
+                      <div className={`${quiz.color} p-4 rounded-2xl shadow-sm`}>
+                        {quiz.icon}
+                      </div>
+                      <span className="text-[10px] font-black uppercase text-slate-300 tracking-[0.2em]">{quiz.category}</span>
+                    </div>
+                    <h3 className="text-xl font-bold mb-3 group-hover:text-emerald-600 transition-colors">{quiz.title}</h3>
+                    <p className="text-slate-400 text-sm mb-10 flex-grow leading-relaxed">{quiz.description}</p>
+                    <div className="flex items-center justify-between pt-6 border-t border-slate-50">
+                      <div className="flex items-center gap-2 text-[10px] font-black uppercase text-slate-400">
+                        <PlayCircle size={14} className="text-emerald-500"/> {quiz.questionsCount} Câu hỏi
+                      </div>
+                      <div className="text-emerald-500 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <ChevronRight size={20} />
+                      </div>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="col-span-full py-20 text-center">
+                  <div className="bg-slate-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 text-slate-300">
+                    <Search size={40} />
+                  </div>
+                  <h3 className="text-xl font-bold text-slate-400 uppercase tracking-widest">Đang cập nhật...</h3>
+                  <button onClick={() => setActiveCategory("Tất cả")} className="text-emerald-500 font-bold mt-4 hover:underline">Quay về xem tất cả</button>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+
+        {view === 'play' && selectedQuiz && (
+          <div className="max-w-2xl mx-auto">
+            <div className="flex items-center justify-between mb-8 bg-white p-5 rounded-3xl border border-slate-100 shadow-sm">
+              <button onClick={() => setView('home')} className="p-2 text-slate-300 hover:text-emerald-500 transition-colors"><Home size={22} /></button>
+              <div className="flex-1 px-10">
+                <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                  <div className="h-full bg-emerald-500 transition-all duration-500" style={{ width: `${((currentQuestion + 1) / selectedQuiz.questions.length) * 100}%` }} />
+                </div>
+              </div>
+              <div className="bg-rose-50 text-rose-500 px-4 py-2 rounded-2xl font-black text-sm flex items-center gap-2 border border-rose-100">
+                <Timer size={16} /> {timeLeft}s
+              </div>
+            </div>
+
+            <div className="bg-white rounded-[3rem] p-12 border border-slate-100 shadow-sm relative">
+              <span className="text-emerald-500 font-black text-[10px] uppercase tracking-[0.3em] mb-4 block">
+                Câu hỏi {currentQuestion + 1} trên {selectedQuiz.questions.length}
+              </span>
+              <h2 className="text-2xl font-bold mb-12 leading-snug text-slate-800">
+                {selectedQuiz.questions[currentQuestion].q}
+              </h2>
+
+              <div className="space-y-4">
+                {selectedQuiz.questions[currentQuestion].a.map((option, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => handleAnswer(idx)}
+                    className="w-full text-left p-6 rounded-2xl border-2 border-slate-50 bg-slate-50/30 hover:border-emerald-500 hover:bg-emerald-50 hover:shadow-md transition-all font-bold text-slate-700 flex justify-between items-center group"
+                  >
+                    <span>{option}</span>
+                    <div className="w-6 h-6 rounded-full border-2 border-slate-200 group-hover:border-emerald-500 transition-all"></div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {view === 'result' && selectedQuiz && (
+          <div className="max-w-md mx-auto text-center py-10">
+            <div className="bg-white rounded-[3rem] p-12 border border-slate-100 shadow-2xl mb-8 relative">
+              <div className="w-24 h-24 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-8 shadow-lg shadow-yellow-200 text-white">
+                <Trophy size={48} />
+              </div>
+              <h2 className="text-3xl font-black mb-2 text-slate-800 uppercase tracking-tighter">Hoàn thành!</h2>
+              <p className="text-slate-400 font-medium mb-10">Bạn đã trả lời đúng <span className="text-emerald-600 font-black">{score}/{selectedQuiz.questions.length}</span> câu hỏi</p>
+              
+              <div className="space-y-4">
+                <button onClick={() => startQuiz(selectedQuiz)} className="w-full bg-emerald-500 text-white py-4 rounded-2xl font-bold hover:bg-emerald-600 shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-3 transition-all">
+                  <RotateCcw size={18} /> Chơi lại lần nữa
+                </button>
+                <button onClick={() => setView('leaderboard')} className="w-full bg-slate-800 text-white py-4 rounded-2xl font-bold hover:bg-slate-900 shadow-xl shadow-slate-800/20 transition-all">
+                  Bảng xếp hạng
+                </button>
+                <button onClick={() => setView('home')} className="w-full bg-slate-50 text-slate-400 py-4 rounded-2xl font-bold hover:bg-slate-100 transition-all uppercase text-[10px] tracking-widest">
+                  Về trang chủ
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {view === 'leaderboard' && (
+          <div className="max-w-4xl mx-auto">
+            <div className="flex items-center gap-5 mb-12">
+              <button onClick={() => setView('home')} className="p-3 bg-white rounded-2xl border border-slate-200 text-slate-400 hover:text-emerald-500 transition-colors">
+                <Home size={24}/>
+              </button>
+              <div>
+                <h2 className="text-3xl font-black tracking-tighter uppercase">Bảng Vàng Danh Dự</h2>
+                <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mt-1">Top 5 người chơi xuất sắc nhất</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
+              {CATEGORIES.filter(c => c !== "Tất cả").map(cat => (
+                <div key={cat} className="bg-white rounded-[2.5rem] border border-slate-100 overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                  <div className="bg-slate-50/80 px-8 py-5 border-b border-slate-100 flex justify-between items-center">
+                    <span className="font-black text-xs text-slate-500 uppercase tracking-widest">{cat}</span>
+                    <Medal className="text-yellow-400" size={18} />
+                  </div>
+                  <div className="p-8 space-y-5">
+                    {leaderboards[cat] && leaderboards[cat].length > 0 ? (
+                      leaderboards[cat].map((entry, idx) => (
+                        <div key={idx} className="flex justify-between items-center group">
+                          <div className="flex items-center gap-4">
+                            <span className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs ${
+                              idx === 0 ? "bg-yellow-100 text-yellow-600" : 
+                              idx === 1 ? "bg-slate-100 text-slate-500" :
+                              idx === 2 ? "bg-orange-50 text-orange-400" :
+                              "bg-slate-50 text-slate-300"
+                            }`}>
+                              {idx + 1}
+                            </span>
+                            <span className="font-bold text-slate-700 group-hover:text-emerald-600 transition-colors">{entry.name}</span>
+                          </div>
+                          <div className="flex flex-col items-end">
+                            <span className="text-emerald-600 font-black text-sm">{entry.score} điểm</span>
+                            <span className="text-[9px] text-slate-300 font-bold">{entry.date}</span>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="text-center py-8">
+                        <Trophy size={32} className="mx-auto text-slate-100 mb-2" />
+                        <p className="text-[10px] text-slate-300 font-black uppercase">Chưa có kỷ lục</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* FOOTER */}
+      <footer className="mt-20 py-10 text-center">
+        <div className="flex items-center justify-center gap-2 mb-4">
+            <div className="bg-emerald-500 p-1 rounded-md">
+              <Gamepad2 className="text-white" size={16} />
+            </div>
+            <span className="font-black text-sm tracking-tighter uppercase">TRÒ CHƠI<span className="text-emerald-500"> GIẢI ĐỐ</span></span>
+        </div>
+        <p className="text-[9px] text-slate-400 font-bold uppercase tracking-[0.4em] mb-2 opacity-50">Học mà chơi - Chơi mà học</p>
+      </footer>
+    </div>
+  );
+}
